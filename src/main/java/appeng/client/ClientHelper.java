@@ -22,13 +22,11 @@ package appeng.client;
 import appeng.api.parts.CableRenderMode;
 import appeng.api.util.AEColor;
 import appeng.block.AEBaseBlock;
-import appeng.client.gui.AEBaseGui;
 import appeng.client.render.crafting.ItemEncodedPatternBakedModel;
 import appeng.client.render.effects.*;
 import appeng.client.render.model.UVLModelLoader;
 import appeng.client.render.tesr.InscriberTESR;
 import appeng.client.render.textures.ParticleTextures;
-import appeng.container.interfaces.IJEIGhostIngredients;
 import appeng.core.AEConfig;
 import appeng.core.AELog;
 import appeng.core.Api;
@@ -49,7 +47,6 @@ import appeng.items.tools.powered.Terminal;
 import appeng.server.ServerHelper;
 import appeng.util.Platform;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
@@ -69,7 +66,6 @@ import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
-import org.lwjgl.input.Mouse;
 
 import java.io.IOException;
 import java.util.*;
@@ -287,22 +283,6 @@ public class ClientHelper extends ServerHelper {
     private void spawnLightningArc(final World world, final double posX, final double posY, final double posZ, final Vec3d second) {
         final LightningFX fx = new LightningArcFX(world, posX, posY, posZ, second.x, second.y, second.z, 0.0f, 0.0f, 0.0f);
         Minecraft.getMinecraft().effectRenderer.addEffect(fx);
-    }
-
-    @SubscribeEvent
-    public void MouseClickEvent(final GuiScreenEvent.MouseInputEvent.Pre me) {
-        final Minecraft mc = Minecraft.getMinecraft();
-        if (mc.currentScreen instanceof IJEIGhostIngredients) {
-            AEBaseGui gui = ((AEBaseGui) mc.currentScreen);
-            Object ingredient = gui.getBookmarkedIngredient();
-            if (ingredient != null) {
-                if (GuiScreen.isShiftKeyDown()) {
-                    me.setCanceled(true);
-                } else if (Mouse.isButtonDown(0)) {
-                    me.setCanceled(true);
-                }
-            }
-        }
     }
 
     @SubscribeEvent

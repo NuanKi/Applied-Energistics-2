@@ -13,10 +13,9 @@ import appeng.container.interfaces.ISpecialSlotIngredient;
 import appeng.container.slot.IJEITargetSlot;
 import mezz.jei.api.gui.IAdvancedGuiHandler;
 import mezz.jei.api.gui.IGhostIngredientHandler;
-import net.minecraft.client.gui.GuiScreen;
+import mezz.jei.bookmarks.BookmarkItem;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.inventory.Slot;
-import org.lwjgl.input.Mouse;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -120,23 +119,36 @@ public class AEGuiHandler implements IAdvancedGuiHandler<AEBaseGui>, IGhostIngre
     public <I> List<Target<I>> getTargets(@Nonnull AEBaseGui gui, @Nonnull I ingredient, boolean doStart) {
         ArrayList<Target<I>> targets = new ArrayList<>();
         if (gui instanceof IJEIGhostIngredients g) {
-            List<Target<?>> phantomTargets = g.getPhantomTargets(ingredient);
-            targets.addAll((List<Target<I>>) (Object) phantomTargets);
-        }
-        if (doStart && GuiScreen.isShiftKeyDown() && Mouse.isButtonDown(0)) {
-            if (gui instanceof GuiUpgradeable || gui instanceof GuiPatternTerm || gui instanceof GuiExpandedProcessingPatternTerm) {
-                IJEIGhostIngredients ghostGui = ((IJEIGhostIngredients) gui);
-                for (Target<I> target : targets) {
-                    if (ghostGui.getFakeSlotTargetMap().get(target) instanceof IJEITargetSlot jeiSlot) {
-                        if (jeiSlot.needAccept()) {
-                            target.accept(ingredient);
-                            break;
-                        }
-                    }
-                }
+            Object unwrappedIngredient = unwrapBookmarkIngredient(ingredient);
+            List<Target<?>> phantomTargets = g.getPhantomTargets(unwrappedIngredient);
+            for (Target<?> target : phantomTargets) {
+                targets.add(wrapTarget(target, unwrappedIngredient));
             }
         }
         return targets;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <I> boolean quickMove(AEBaseGui gui, I ingredient) {
+        if (!(gui instanceof GuiUpgradeable || gui instanceof GuiPatternTerm || gui instanceof GuiExpandedProcessingPatternTerm)) {
+            return false;
+        }
+
+        if (!(gui instanceof IJEIGhostIngredients ghostGui)) {
+            return false;
+        }
+
+        Object unwrappedIngredient = unwrapBookmarkIngredient(ingredient);
+        List<Target<?>> targets = ghostGui.getPhantomTargets(unwrappedIngredient);
+        for (Target<?> target : targets) {
+            if (ghostGui.getFakeSlotTargetMap().get(target) instanceof IJEITargetSlot jeiSlot && jeiSlot.needAccept()) {
+                ((Target<Object>) target).accept(unwrappedIngredient);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -146,6 +158,30 @@ public class AEGuiHandler implements IAdvancedGuiHandler<AEBaseGui>, IGhostIngre
     @Override
     public boolean shouldHighlightTargets() {
         return true;
+    }
+
+    private Object unwrapBookmarkIngredient(Object ingredient) {
+        if (ingredient instanceof BookmarkItem<?> bookmarkItem) {
+            return bookmarkItem.ingredient;
+        }
+
+        return ingredient;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <I> Target<I> wrapTarget(Target<?> target, Object ingredient) {
+        return new Target<I>() {
+            @Nonnull
+            @Override
+            public Rectangle getArea() {
+                return target.getArea();
+            }
+
+            @Override
+            public void accept(@Nonnull I ignored) {
+                ((Target<Object>) target).accept(ingredient);
+            }
+        };
     }
 
 }

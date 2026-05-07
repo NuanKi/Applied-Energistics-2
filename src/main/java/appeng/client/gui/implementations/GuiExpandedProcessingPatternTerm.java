@@ -203,6 +203,8 @@ public class GuiExpandedProcessingPatternTerm extends GuiMEMonitorable implement
 
     @Override
     public List<IGhostIngredientHandler.Target<?>> getPhantomTargets(Object ingredient) {
+        mapTargetSlot.clear();
+
         if (!(ingredient instanceof ItemStack)) {
             return Collections.emptyList();
         }

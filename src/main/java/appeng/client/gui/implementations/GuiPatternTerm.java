@@ -266,6 +266,8 @@ public class GuiPatternTerm extends GuiMEMonitorable implements IJEIGhostIngredi
 
     @Override
     public List<Target<?>> getPhantomTargets(Object ingredient) {
+        mapTargetSlot.clear();
+
         if (!(ingredient instanceof ItemStack)) {
             return Collections.emptyList();
         }
