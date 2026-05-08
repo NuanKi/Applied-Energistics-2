@@ -149,6 +149,51 @@ public class SlotCraftingTerm extends AppEngCraftingSlot {
         }
     }
 
+    public int craftToPlayerInventory(final EntityPlayer who, int maxTimesToCraft) {
+        if (this.getStack().isEmpty() || maxTimesToCraft <= 0) {
+            return 0;
+        }
+        if (Platform.isClient()) {
+            return 0;
+        }
+
+        maxTimesToCraft = this.capCraftingAttempts(maxTimesToCraft);
+
+        final InventoryAdaptor ia = InventoryAdaptor.getAdaptor(who);
+        final IMEMonitor<IAEItemStack> inv = this.storage.getInventory(AEApi.instance().storage().getStorageChannel(IItemStorageChannel.class));
+        if (inv == null) {
+            return 0;
+        }
+        int itemsCrafted = 0;
+
+        for (int x = 0; x < maxTimesToCraft; x++) {
+            final ItemStack request = this.getStack().copy();
+            if (request.isEmpty()) {
+                break;
+            }
+            if (!ia.simulateAdd(request).isEmpty()) {
+                break;
+            }
+
+            final IItemList<IAEItemStack> all = inv.getStorageList();
+            final ItemStack crafted = this.craftItem(who, request, inv, all);
+            if (crafted.isEmpty()) {
+                break;
+            }
+
+            itemsCrafted += crafted.getCount();
+            final ItemStack extra = ia.addItems(crafted);
+            if (!extra.isEmpty()) {
+                final List<ItemStack> drops = new ArrayList<>();
+                drops.add(extra);
+                Platform.spawnDrops(who.world, new BlockPos((int) who.posX, (int) who.posY, (int) who.posZ), drops);
+                break;
+            }
+        }
+
+        return itemsCrafted;
+    }
+
     // TODO: This is really hacky and NEEDS to be solved with a full container/gui refactoring.
     protected IRecipe findRecipe(InventoryCrafting ic, World world, EntityPlayer player) {
         if (this.container instanceof ContainerCraftingTerm containerTerminal) {

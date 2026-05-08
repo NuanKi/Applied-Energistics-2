@@ -71,6 +71,7 @@ public class PacketJEIRecipe extends AppEngPacket {
 
     private List<ItemStack[]> recipe;
     private List<ItemStack> output;
+    private boolean transferredRecipe;
     static ItemStack[] emptyArray = {ItemStack.EMPTY};
 
 
@@ -107,6 +108,15 @@ public class PacketJEIRecipe extends AppEngPacket {
 
     }
 
+    PacketJEIRecipe(final List<ItemStack[]> recipe, final List<ItemStack> output) {
+        this.recipe = recipe;
+        this.output = output;
+    }
+
+    boolean wasTransferred() {
+        return this.transferredRecipe;
+    }
+
     // api
     public PacketJEIRecipe(final NBTTagCompound recipe) throws IOException {
         final ByteBuf data = Unpooled.buffer();
@@ -124,6 +134,8 @@ public class PacketJEIRecipe extends AppEngPacket {
 
     @Override
     public void serverPacketData(final INetworkInfo manager, final AppEngPacket packet, final EntityPlayer player) {
+        this.transferredRecipe = false;
+
         final EntityPlayerMP pmp = (EntityPlayerMP) player;
         final Container con = pmp.openContainer;
 
@@ -268,6 +280,8 @@ public class PacketJEIRecipe extends AppEngPacket {
                     ItemHandlerUtil.setStackInSlot(outputSlots, i, this.output.get(i));
                 }
             }
+
+            this.transferredRecipe = true;
         }
     }
 

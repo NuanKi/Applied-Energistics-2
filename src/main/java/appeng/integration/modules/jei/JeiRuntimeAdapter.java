@@ -46,4 +46,13 @@ class JeiRuntimeAdapter implements IJEI {
     public void setSearchText(String searchText) {
         this.runtime.getIngredientFilter().setFilterText(Strings.nullToEmpty(searchText));
     }
+
+    @Override
+    public void handleAutocraftingStepFinished(final boolean success, final int itemsCrafted) {
+        if (success) {
+            this.runtime.getAutocraftingHandler().stepFinished(true, itemsCrafted);
+        } else {
+            this.runtime.getAutocraftingHandler().stop();
+        }
+    }
 }

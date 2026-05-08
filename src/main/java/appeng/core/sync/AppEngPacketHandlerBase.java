@@ -92,6 +92,10 @@ public class AppEngPacketHandlerBase {
 
         PACKET_CABLE_BUS_LANDING_PARTICLE(PacketCableBusLandingParticle.class),
 
+        PACKET_RECIPE_JEI_AUTOCRAFT(PacketJEIAutocraft.class),
+
+        PACKET_RECIPE_JEI_AUTOCRAFT_RESULT(PacketJEIAutocraftResult.class),
+
         ;
 
 

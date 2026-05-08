@@ -24,6 +24,7 @@ import appeng.container.ContainerNull;
 import appeng.container.slot.SlotCraftingMatrix;
 import appeng.container.slot.SlotCraftingTerm;
 import appeng.helpers.IContainerCraftingPacket;
+import appeng.helpers.IJEIAutocraftContainer;
 import appeng.parts.reporting.AbstractPartTerminal;
 import appeng.parts.reporting.PartCraftingTerminal;
 import appeng.tile.inventory.AppEngInternalInventory;
@@ -32,6 +33,7 @@ import appeng.util.inv.IAEAppEngInventory;
 import appeng.util.inv.InvOperation;
 import appeng.util.inv.WrapperInvItemHandler;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.ItemStack;
@@ -41,7 +43,7 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.PlayerInvWrapper;
 
 
-public class ContainerCraftingTerm extends ContainerMEMonitorable implements IAEAppEngInventory, IContainerCraftingPacket {
+public class ContainerCraftingTerm extends ContainerMEMonitorable implements IAEAppEngInventory, IContainerCraftingPacket, IJEIAutocraftContainer {
 
     private final PartCraftingTerminal ct;
     private final AppEngInternalInventory output = new AppEngInternalInventory(this, 1);
@@ -120,5 +122,10 @@ public class ContainerCraftingTerm extends ContainerMEMonitorable implements IAE
 
     public IRecipe getCurrentRecipe() {
         return this.currentRecipe;
+    }
+
+    @Override
+    public int craftFromJEI(final EntityPlayer player, final int maxCrafts) {
+        return this.outputSlot.craftToPlayerInventory(player, maxCrafts);
     }
 }

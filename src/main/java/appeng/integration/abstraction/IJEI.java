@@ -34,6 +34,9 @@ public interface IJEI extends IIntegrationModule {
     default void setSearchText(String searchText) {
     }
 
+    default void handleAutocraftingStepFinished(boolean success, int itemsCrafted) {
+    }
+
     class Stub extends IIntegrationModule.Stub implements IJEI {
     }
 }
